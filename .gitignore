@@ -1,0 +1,6 @@
+# Arquivos locais (não precisam ir para o site publicado)
+.vscode/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

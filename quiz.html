@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz — RH Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .quiz-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .quiz-progress-header {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .quiz-title-label {
+      font-size: .85rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-counter {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .questions-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .q-dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .q-dot.correct { background: var(--success); border-color: var(--success); color: #fff; }
+    .q-dot.wrong   { background: var(--danger);  border-color: var(--danger);  color: #fff; }
+
+    .question-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .question-number {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-white);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+      width: 100%;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary-light);
+      background: rgba(79,70,229,.03);
+    }
+
+    .option-btn .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .option-btn .opt-text {
+      font-size: .9rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-top: 2px;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: rgba(79,70,229,.05);
+    }
+
+    .option-btn.selected .opt-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: rgba(16,185,129,.06);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239,68,68,.06);
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: .88rem;
+      line-height: 1.6;
+      display: none;
+      margin-top: 16px;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.correct-fb { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.25); color: #065f46; }
+    .feedback-box.wrong-fb   { background: rgba(239,68,68,.08);  border: 1px solid rgba(239,68,68,.25);  color: #991b1b; }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    /* Resultado */
+    .result-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--success) 0% var(--pct, 90%), var(--bg-base) 0%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 4px 16px rgba(16,185,129,.2);
+      position: relative;
+    }
+
+    .result-score-inner {
+      width: 88px;
+      height: 88px;
+      background: var(--bg-white);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-score-inner .score-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .result-score-inner .score-denom {
+      font-size: .75rem;
+      color: var(--text-muted);
+    }
+
+    .result-msg { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+
+    .result-badges {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+    }
+
+    .result-stat {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      text-align: center;
+    }
+
+    .result-stat .rs-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .result-stat .rs-label {
+      font-size: .75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <span class="logo-name">RH Platform</span>
+        <span class="logo-tagline">Capacitação Profissional</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Principal</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Dashboard</a>
+      <a href="trilhas.html" class="nav-item"><span class="nav-icon">🗺️</span>Trilhas de Estudo</a>
+      <a href="progresso.html" class="nav-item"><span class="nav-icon">📊</span>Meu Progresso</a>
+      <a href="quiz.html" class="nav-item active"><span class="nav-icon">🧪</span>Quizzes<span class="nav-badge">3</span></a>
+      <span class="nav-section-label">Ferramentas</span>
+      <a href="#" class="nav-item"><span class="nav-icon">🧮</span>Calculadora DP</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📋</span>Modelos e Docs</a>
+      <a href="login.html" class="nav-item"><span class="nav-icon">🚪</span>Sair</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar">AS</div>
+        <div class="user-info">
+          <div class="user-name">Ana Santos</div>
+          <div class="user-role">Analista de RH</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <div class="breadcrumb">
+          <span>Trilhas</span>
+          <span>Legislação Trabalhista</span>
+          <span>Quiz — Rescisões</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="aula.html" class="btn btn-secondary btn-sm">← Voltar à aula</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="quiz-wrapper fade-in-up" id="quizArea"></div>
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/quiz.js"></script>
+
+</body>
+</html>

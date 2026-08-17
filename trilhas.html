@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trilhas de Estudo — RH Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .trilhas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .trilha-full-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .trilha-full-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .trilha-card-header {
+      padding: 24px 24px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .trilha-full-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .trilha-full-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .trilha-full-card .trilha-desc {
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .trilha-card-meta {
+      display: flex;
+      gap: 16px;
+      padding: 0 24px 16px;
+      flex-wrap: wrap;
+    }
+
+    .trilha-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .78rem;
+      color: var(--text-secondary);
+    }
+
+    .trilha-card-progress {
+      padding: 0 24px 16px;
+    }
+
+    .trilha-card-progress .prog-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: .78rem;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .trilha-card-progress .prog-header strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .trilha-card-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      padding: 7px 16px;
+      border-radius: 99px;
+      font-size: .82rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+      background: var(--bg-white);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-tab.active,
+    .filter-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79,70,229,.05);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <span class="logo-name">RH Platform</span>
+        <span class="logo-tagline">Capacitação Profissional</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Principal</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Dashboard</a>
+      <a href="trilhas.html" class="nav-item active"><span class="nav-icon">🗺️</span>Trilhas de Estudo</a>
+      <a href="progresso.html" class="nav-item"><span class="nav-icon">📊</span>Meu Progresso</a>
+      <a href="quiz.html" class="nav-item"><span class="nav-icon">🧪</span>Quizzes<span class="nav-badge">3</span></a>
+      <span class="nav-section-label">Ferramentas</span>
+      <a href="#" class="nav-item"><span class="nav-icon">🧮</span>Calculadora DP</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📋</span>Modelos e Docs</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📅</span>Calendário DP</a>
+      <span class="nav-section-label">Conta</span>
+      <a href="#" class="nav-item"><span class="nav-icon">👤</span>Meu Perfil</a>
+      <a href="#" class="nav-item"><span class="nav-icon">⚙️</span>Configurações</a>
+      <a href="login.html" class="nav-item"><span class="nav-icon">🚪</span>Sair</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar" id="sidebarAvatar">AS</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarNome">Ana Santos</div>
+          <div class="user-role" id="sidebarCargo">Analista de RH</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <div class="breadcrumb">
+          <span>RH Platform</span>
+          <span>Trilhas de Estudo</span>
+        </div>
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Buscar trilhas..." />
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn">🔔<span class="badge">3</span></button>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <div class="page-header fade-in-up">
+        <div>
+          <h2 style="margin-bottom:4px;">Trilhas de Estudo</h2>
+          <p>Explore e avance nas suas trilhas de capacitação</p>
+        </div>
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="todas">Todas</button>
+          <button class="filter-tab" data-filter="andamento">Em andamento</button>
+          <button class="filter-tab" data-filter="concluida">Concluídas</button>
+          <button class="filter-tab" data-filter="nao-iniciada">Não iniciadas</button>
+        </div>
+      </div>
+
+      <div class="trilhas-grid fade-in-up delay-1" id="trilhasGrid"></div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (!requireLogin()) return;
+
+  initSidebarGlobal();
+  renderGrid('todas');
+
+  document.getElementById('filterTabs').addEventListener('click', function (e) {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab) return;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderGrid(tab.dataset.filter);
+  });
+});
+
+function getCorBg(cor) {
+  const map = { indigo:'rgba(79,70,229,.1)', cyan:'rgba(6,182,212,.1)', green:'rgba(16,185,129,.1)', amber:'rgba(245,158,11,.1)' };
+  return map[cor] || 'rgba(79,70,229,.1)';
+}
+
+function renderGrid(filtro) {
+  const grid = document.getElementById('trilhasGrid');
+  const trilhas = getTrilhasComProgresso();
+
+  let lista = trilhas;
+  if (filtro === 'andamento')    lista = trilhas.filter(t => !t.concluida && t.progresso > 0);
+  if (filtro === 'concluida')    lista = trilhas.filter(t => t.concluida);
+  if (filtro === 'nao-iniciada') lista = trilhas.filter(t => t.progresso === 0 && !t.concluida);
+
+  if (lista.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-muted);">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🔍</div>
+      <p>Nenhuma trilha encontrada para este filtro.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = lista.map(t => {
+    const statusBadge = t.concluida
+      ? `<span class="badge-pill success">✅ Concluída</span>`
+      : t.progresso === 0
+        ? `<span class="badge-pill neutral">Não iniciada</span>`
+        : `<span class="badge-pill primary">Em andamento</span>`;
+
+    const btnLabel = t.concluida ? 'Revisar trilha' : t.progresso === 0 ? '▶ Começar agora' : '▶ Continuar';
+    const btnClass = t.concluida ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+
+    return `
+      <div class="trilha-full-card">
+        <div class="trilha-card-header">
+          <div class="trilha-full-icon" style="background:${getCorBg(t.cor)};">${t.emoji}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <h3 style="margin:0;">${t.titulo}</h3>
+              ${statusBadge}
+            </div>
+            <p class="trilha-desc">${t.descricao}</p>
+          </div>
+        </div>
+        <div class="trilha-card-meta">
+          <span class="trilha-meta-item">📚 ${t.totalModulos} módulos</span>
+          <span class="trilha-meta-item">🎬 ${t.totalAulas} aulas</span>
+          <span class="trilha-meta-item">⏱ ${formataDuracao(t.duracaoMin)}</span>
+          <span class="trilha-meta-item">🎯 ${t.nivel}</span>
+        </div>
+        <div class="trilha-card-progress">
+          <div class="prog-header">
+            <span>${t.progresso === 0 ? 'Não iniciada' : `${t.progresso}% concluído`}</span>
+            <strong>${t.progresso}%</strong>
+          </div>
+          <div class="progress-bar" style="height:7px;">
+            <div class="progress-fill ${t.cor}" style="width:${t.progresso}%;"></div>
+          </div>
+        </div>
+        <div class="trilha-card-footer">
+          <span style="font-size:.78rem;color:var(--text-muted);">
+            ${t.concluida ? '🏆 Trilha finalizada!' : t.progresso === 0 ? 'Inicie quando quiser' : `${t.progresso}% concluído`}
+          </span>
+          <a href="aula.html?trilha=${t.id}" class="${btnClass}">${btnLabel}</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+</script>
+
+</body>
+</html>

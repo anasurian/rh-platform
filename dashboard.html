@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — RH Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <span class="logo-name">RH Platform</span>
+        <span class="logo-tagline">Capacitação Profissional</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Principal</span>
+      <a href="dashboard.html" class="nav-item active">
+        <span class="nav-icon">🏠</span>Dashboard
+      </a>
+      <a href="trilhas.html" class="nav-item">
+        <span class="nav-icon">🗺️</span>Trilhas de Estudo
+      </a>
+      <a href="progresso.html" class="nav-item">
+        <span class="nav-icon">📊</span>Meu Progresso
+      </a>
+      <a href="quiz.html" class="nav-item">
+        <span class="nav-icon">🧪</span>Quizzes
+      </a>
+
+      <span class="nav-section-label">Ferramentas</span>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">🧮</span>Calculadora DP
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">📋</span>Modelos e Docs
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">📅</span>Calendário DP
+      </a>
+
+      <span class="nav-section-label">Conta</span>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">👤</span>Meu Perfil
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-icon">⚙️</span>Configurações
+      </a>
+      <a href="#" class="nav-item" id="logoutBtn">
+        <span class="nav-icon">🚪</span>Sair
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarNome">—</div>
+          <div class="user-role" id="sidebarCargo">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main-content">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu">☰</button>
+        <div class="breadcrumb">
+          <span>RH Platform</span>
+          <span>Dashboard</span>
+        </div>
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Buscar aulas, módulos..." />
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" title="Notificações">🔔</button>
+        <button class="topbar-btn" title="Ajuda">❓</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- Saudação -->
+      <div class="greeting-section fade-in-up">
+        <div class="greeting-text">
+          <h2 id="greetingText">Carregando...</h2>
+          <p id="greetingSub">Bem-vindo à plataforma!</p>
+        </div>
+        <a href="trilhas.html" class="btn btn-primary">
+          🚀 Explorar trilhas
+        </a>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card fade-in-up delay-1">
+          <div class="stat-top">
+            <div>
+              <div class="stat-value" id="statAulas">0</div>
+              <div class="stat-label">Aulas concluídas</div>
+            </div>
+            <div class="stat-icon indigo">📘</div>
+          </div>
+          <div class="stat-change" style="color:var(--text-muted);font-size:.75rem;">Nenhuma ainda</div>
+        </div>
+
+        <div class="stat-card fade-in-up delay-2">
+          <div class="stat-top">
+            <div>
+              <div class="stat-value" id="statTrilhas">0</div>
+              <div class="stat-label">Trilhas concluídas</div>
+            </div>
+            <div class="stat-icon green">🏆</div>
+          </div>
+          <div class="stat-change" style="color:var(--text-muted);font-size:.75rem;">{{ trilhas }} disponíveis</div>
+        </div>
+
+        <div class="stat-card fade-in-up delay-3">
+          <div class="stat-top">
+            <div>
+              <div class="stat-value" id="statXP">0</div>
+              <div class="stat-label">Pontos XP</div>
+            </div>
+            <div class="stat-icon amber">⭐</div>
+          </div>
+          <div class="stat-change" style="color:var(--text-muted);font-size:.75rem;">Ganhe fazendo aulas e quizzes</div>
+        </div>
+
+        <div class="stat-card fade-in-up delay-4">
+          <div class="stat-top">
+            <div>
+              <div class="stat-value" id="statTempo">0 min</div>
+              <div class="stat-label">Tempo de estudo</div>
+            </div>
+            <div class="stat-icon cyan">⏱️</div>
+          </div>
+          <div class="stat-change" style="color:var(--text-muted);font-size:.75rem;">Acumulado na plataforma</div>
+        </div>
+      </div>
+
+      <!-- Grid: Trilhas + Próximo estudo -->
+      <div class="dashboard-grid fade-in-up delay-2">
+
+        <!-- Trilhas -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Trilhas de Estudo</div>
+              <div class="card-subtitle">Seu progresso em cada trilha</div>
+            </div>
+            <a href="trilhas.html" class="btn btn-ghost btn-sm">Ver todas →</a>
+          </div>
+          <div class="card-body">
+            <div class="trilhas-list" id="trilhasList"></div>
+          </div>
+        </div>
+
+        <!-- Coluna direita -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <!-- Próxima aula / sugestão -->
+          <div class="next-study-card" id="nextStudyCard">
+            <div class="label">⏭ PRÓXIMO PASSO</div>
+            <h3>Carregando...</h3>
+            <p>Aguarde um momento.</p>
+          </div>
+
+          <!-- Nível -->
+          <div class="card" id="nivelCard">
+            <div class="card-header">
+              <div class="card-title">Nível do usuário</div>
+              <span class="badge-pill neutral" id="nivelBadge">Nível 1</span>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+                <div style="width:52px;height:52px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">⭐</div>
+                <div>
+                  <div style="font-weight:700;font-size:1rem;" id="nivelNome">Iniciante</div>
+                  <div style="font-size:.78rem;color:var(--text-muted);" id="nivelXP">0 / 500 XP para o próximo nível</div>
+                </div>
+              </div>
+              <div class="progress-bar" style="height:8px;">
+                <div class="progress-fill indigo" id="nivelProgressFill" style="width:0%;"></div>
+              </div>
+              <div style="font-size:.73rem;color:var(--text-muted);margin-top:6px;text-align:right;" id="nivelPct">0% para Nível 2</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Grid: Atividades + Quizzes -->
+      <div class="dashboard-grid-full fade-in-up delay-3">
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Atividades Recentes</div>
+              <div class="card-subtitle">Últimas ações na plataforma</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="activity-list" id="activityList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Desempenho nos Quizzes</div>
+              <div class="card-subtitle">Últimas tentativas</div>
+            </div>
+            <a href="quiz.html" class="btn btn-ghost btn-sm">Fazer quiz →</a>
+          </div>
+          <div class="card-body">
+            <div id="quizList"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Indicadores de domínio -->
+      <div class="card fade-in-up delay-4" style="margin-bottom:24px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Indicadores de Domínio</div>
+            <div class="card-subtitle">Seu nível de conhecimento por área</div>
+          </div>
+          <a href="progresso.html" class="btn btn-ghost btn-sm">Ver detalhes →</a>
+        </div>
+        <div class="card-body">
+          <div class="domain-list" id="domainList"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+  // Atualiza card de nível depois que dashboard.js carregou o estado
+  document.addEventListener('DOMContentLoaded', function () {
+    const estado = getEstado();
+    const xp     = estado.xp || 0;
+    const nivel  = estado.nivel || 1;
+    const proxXP = estado.xpProximoNivel || 500;
+
+    const nomes = ['', 'Iniciante', 'Aprendiz', 'Especialista em Formação', 'Especialista', 'Especialista Sênior', 'Mestre'];
+    const pct   = proxXP > 0 ? Math.min(100, Math.round((xp / proxXP) * 100)) : 0;
+
+    const el = (id) => document.getElementById(id);
+    if (el('nivelBadge'))       el('nivelBadge').textContent       = `Nível ${nivel}`;
+    if (el('nivelBadge'))       el('nivelBadge').className         = `badge-pill ${xp > 0 ? 'primary' : 'neutral'}`;
+    if (el('nivelNome'))        el('nivelNome').textContent        = nomes[nivel] || `Nível ${nivel}`;
+    if (el('nivelXP'))          el('nivelXP').textContent          = `${xp.toLocaleString('pt-BR')} / ${proxXP.toLocaleString('pt-BR')} XP para o próximo nível`;
+    if (el('nivelProgressFill')) el('nivelProgressFill').style.width = `${pct}%`;
+    if (el('nivelPct'))         el('nivelPct').textContent         = `${pct}% para Nível ${nivel + 1}`;
+
+    // Atualiza subtítulo do stat de trilhas
+    const cards = document.querySelectorAll('.stat-card');
+    // já gerenciado pelo dashboard.js
+  });
+</script>
+
+</body>
+</html>

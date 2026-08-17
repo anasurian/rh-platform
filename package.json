@@ -1,0 +1,11 @@
+{
+  "name": "rh-platform",
+  "version": "1.0.0",
+  "description": "Plataforma de treinamento e capacitação em RH/DP",
+  "scripts": {
+    "start": "live-server --port=3000 --host=localhost --open=login.html"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

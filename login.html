@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — RH Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- Coluna esquerda — branding -->
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="brand-icon">🎓</div>
+      <h1>RH Platform</h1>
+      <p>Capacitação profissional em Recursos Humanos e Departamento Pessoal</p>
+    </div>
+
+    <div class="login-features">
+      <div class="login-feature-item">
+        <div class="feat-icon">📚</div>
+        <div class="feat-text">
+          <strong>Trilhas completas de aprendizado</strong>
+          <span>CLT, Folha, Recrutamento e muito mais</span>
+        </div>
+      </div>
+      <div class="login-feature-item">
+        <div class="feat-icon">🧪</div>
+        <div class="feat-text">
+          <strong>Quizzes e simulações práticas</strong>
+          <span>Teste seu conhecimento com casos reais</span>
+        </div>
+      </div>
+      <div class="login-feature-item">
+        <div class="feat-icon">📊</div>
+        <div class="feat-text">
+          <strong>Acompanhe seu progresso</strong>
+          <span>Indicadores de domínio e desempenho</span>
+        </div>
+      </div>
+      <div class="login-feature-item">
+        <div class="feat-icon">🏆</div>
+        <div class="feat-text">
+          <strong>Certificações e conquistas</strong>
+          <span>Valide suas competências com certificados</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coluna direita — formulário -->
+  <div class="login-right">
+    <div class="login-form-wrapper fade-in-up">
+      <div class="login-mobile-brand">
+        <div class="lm-icon">🎓</div>
+        <div class="lm-text">
+          <strong>RH Platform</strong>
+          <span>Capacitação em RH e DP</span>
+        </div>
+      </div>
+      <h2>Bem-vindo</h2>
+      <p>Entre com suas credenciais para acessar a plataforma</p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="nome">Seu nome completo</label>
+          <input
+            class="form-input"
+            type="text"
+            id="nome"
+            name="nome"
+            placeholder="Ex: Maria Oliveira"
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cargo">Cargo / Função</label>
+          <input
+            class="form-input"
+            type="text"
+            id="cargo"
+            name="cargo"
+            placeholder="Ex: Analista de RH"
+            autocomplete="organization-title"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">E-mail</label>
+          <input
+            class="form-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="seu@email.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <div id="formError" style="display:none;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:6px;padding:10px 14px;font-size:.82rem;color:#991b1b;margin-bottom:16px;"></div>
+
+        <button type="submit" class="btn-login" id="btnEntrar">Entrar na plataforma</button>
+      </form>
+
+      <div class="demo-hint" style="margin-top:20px;">
+        💡 <strong>Primeiro acesso?</strong> Preencha seu nome e comece agora.<br />
+        Seu progresso será salvo automaticamente neste navegador.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  // Se já está logado, vai direto pro dashboard
+  if (isLoggedIn()) {
+    window.location.href = 'dashboard.html';
+  }
+
+  // Limpa dados de sessões antigas com formato incompatível
+  // (ex: dados mockados da versão anterior do projeto)
+  const estadoSalvo = rhLoad('estado');
+  if (estadoSalvo && typeof estadoSalvo.stats === 'undefined') {
+    // Formato antigo — descarta e começa do zero
+    rhRemove('estado');
+    rhRemove('loggedIn');
+    rhRemove('user');
+    rhRemove('aulas_concluidas');
+    rhRemove('quiz_historico');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const nome  = document.getElementById('nome').value.trim();
+    const cargo = document.getElementById('cargo').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const erro  = document.getElementById('formError');
+
+    // Validação simples
+    if (!nome) {
+      erro.textContent = 'Por favor, informe seu nome completo.';
+      erro.style.display = 'block';
+      document.getElementById('nome').focus();
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      erro.textContent = 'Por favor, informe um e-mail válido.';
+      erro.style.display = 'block';
+      document.getElementById('email').focus();
+      return;
+    }
+
+    erro.style.display = 'none';
+    document.getElementById('btnEntrar').textContent = 'Entrando...';
+    document.getElementById('btnEntrar').disabled = true;
+
+    // Pequeno delay para dar sensação de carregamento
+    setTimeout(() => {
+      mockLogin(email, nome, cargo || 'Profissional de RH');
+      window.location.href = 'dashboard.html';
+    }, 500);
+  });
+</script>
+
+</body>
+</html>

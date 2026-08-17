@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula — RH Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ---- Layout da aula ---- */
+    .aula-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ---- Player de vídeo ---- */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Placeholder quando não há vídeo */
+    .video-placeholder-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(79,70,229,.35), rgba(6,182,212,.2));
+      color: rgba(255,255,255,.75);
+      gap: 12px;
+    }
+
+    .video-placeholder-inner .ph-icon {
+      font-size: 3rem;
+    }
+
+    .video-placeholder-inner p {
+      color: rgba(255,255,255,.6);
+      font-size: .9rem;
+      text-align: center;
+      max-width: 260px;
+    }
+
+    /* ---- Info da aula ---- */
+    .aula-content-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .aula-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .aula-meta-bar span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ---- Botões de navegação ---- */
+    .aula-nav-btns {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding: 12px 16px;
+      /* Barra de ações flutuante — sempre visível ao rolar */
+      position: sticky;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 22px rgba(0,0,0,.12);
+      z-index: 30;
+    }
+
+    /* Botão concluir ocupa o centro e ganha destaque na barra */
+    .aula-nav-btns .btn-concluir {
+      flex: 1;
+      justify-content: center;
+      min-width: 180px;
+    }
+
+    .btn-concluir {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      font-weight: 600;
+      background: rgba(16,185,129,.1);
+      color: var(--success);
+      border: 1.5px solid rgba(16,185,129,.3);
+      transition: var(--transition);
+    }
+
+    .btn-concluir:hover:not(:disabled) {
+      background: rgba(16,185,129,.18);
+    }
+
+    .btn-concluir:disabled {
+      opacity: .6;
+      cursor: default;
+    }
+
+    .btn-concluir.ja-concluida {
+      background: rgba(16,185,129,.12);
+      color: var(--success);
+      border-color: rgba(16,185,129,.4);
+    }
+
+    /* ---- Painel de conclusão (guia o próximo passo) ---- */
+    .aula-conclusao {
+      display: none;
+      align-items: center;
+      gap: 16px;
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: rgba(16,185,129,.08);
+      border: 1.5px solid rgba(16,185,129,.3);
+      animation: fadeInUp .3s ease;
+    }
+
+    .aula-conclusao.show { display: flex; }
+
+    .aula-conclusao .conclusao-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .aula-conclusao .conclusao-texto {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .aula-conclusao .conclusao-texto strong {
+      font-size: 1rem;
+      color: var(--success);
+    }
+
+    .aula-conclusao .conclusao-texto span {
+      font-size: .82rem;
+      color: var(--text-secondary);
+    }
+
+    .aula-conclusao .conclusao-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      font-size: .9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--success);
+      color: #fff;
+      transition: var(--transition);
+    }
+
+    .aula-conclusao .conclusao-cta:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 4px 14px rgba(16,185,129,.3);
+    }
+
+    @media (max-width: 560px) {
+      .aula-conclusao {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .aula-conclusao .conclusao-cta {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Barra de ações: Concluir em cima (largura total), Anterior/Próxima embaixo */
+      .aula-nav-btns {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .aula-nav-btns .btn-concluir {
+        order: -1;
+        flex-basis: 100%;
+        min-width: 0;
+      }
+
+      .aula-nav-btns .btn.btn-sm {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    /* ---- Sumário lateral ---- */
+    .sumario-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      max-height: calc(100vh - 120px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sumario-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-base);
+    }
+
+    .sumario-header h3 {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .sumario-scroll {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Módulo no sumário */
+    .modulo-bloco {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modulo-bloco:last-child {
+      border-bottom: none;
+    }
+
+    .modulo-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: left;
+      transition: var(--transition);
+      gap: 8px;
+    }
+
+    .modulo-toggle:hover {
+      background: var(--bg-base);
+    }
+
+    .modulo-toggle.ativo {
+      color: var(--primary);
+      background: rgba(79,70,229,.04);
+    }
+
+    .modulo-toggle .mod-chevron {
+      font-size: .65rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform .2s ease;
+    }
+
+    .modulo-toggle.aberto .mod-chevron {
+      transform: rotate(90deg);
+    }
+
+    .modulo-aulas-lista {
+      display: none;
+      flex-direction: column;
+      padding: 4px 0;
+      background: rgba(249,250,251,.6);
+    }
+
+    .modulo-aulas-lista.aberta {
+      display: flex;
+    }
+
+    /* Item de aula no sumário */
+    .aula-item-sumario {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px 8px 24px;
+      font-size: .8rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+    }
+
+    .aula-item-sumario:hover {
+      background: rgba(79,70,229,.04);
+      color: var(--text-primary);
+    }
+
+    .aula-item-sumario.current {
+      background: rgba(79,70,229,.07);
+      color: var(--primary);
+      font-weight: 600;
+      border-left-color: var(--primary);
+    }
+
+    .aula-item-sumario.concluida {
+      color: var(--text-muted);
+    }
+
+    .aula-item-sumario .ai-status {
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+
+    .aula-item-sumario .ai-titulo {
+      flex: 1;
+      line-height: 1.3;
+    }
+
+    .aula-item-sumario .ai-dur {
+      font-size: .7rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* ---- Progresso da trilha ---- */
+    .progresso-trilha-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ---- Toast notification ---- */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: .875rem;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+      z-index: 9999;
+      animation: fadeInUp .3s ease;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.info    { background: var(--primary); }
+
+    /* ---- Responsivo ---- */
+    @media (max-width: 1000px) {
+      .aula-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sumario-card {
+        max-height: none;
+        order: -1; /* Sumário vai acima do conteúdo no mobile */
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ===== SIDEBAR GLOBAL ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <span class="logo-name">RH Platform</span>
+        <span class="logo-tagline">Capacitação Profissional</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Principal</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Dashboard</a>
+      <a href="trilhas.html"   class="nav-item active"><span class="nav-icon">🗺️</span>Trilhas de Estudo</a>
+      <a href="progresso.html" class="nav-item"><span class="nav-icon">📊</span>Meu Progresso</a>
+      <a href="quiz.html"      class="nav-item"><span class="nav-icon">🧪</span>Quizzes</a>
+      <span class="nav-section-label">Ferramentas</span>
+      <a href="#" class="nav-item"><span class="nav-icon">🧮</span>Calculadora DP</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📋</span>Modelos e Docs</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📅</span>Calendário DP</a>
+      <span class="nav-section-label">Conta</span>
+      <a href="#" class="nav-item"><span class="nav-icon">👤</span>Meu Perfil</a>
+      <a href="#" class="nav-item" id="logoutBtn"><span class="nav-icon">🚪</span>Sair</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarNome">—</div>
+          <div class="user-role" id="sidebarCargo">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu">☰</button>
+        <div class="breadcrumb" id="breadcrumb">
+          <span>Trilhas</span>
+          <span>—</span>
+          <span>—</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="trilhas.html" class="btn btn-secondary btn-sm">← Trilhas</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="aula-layout fade-in-up" id="aulaLayout">
+        <!-- Preenchido pelo JavaScript -->
+        <div style="padding:60px;text-align:center;color:var(--text-muted);">Carregando aula...</div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+'use strict';
+
+// ============================================================
+// Lê parâmetros da URL: ?trilha=legislacao&aula=leg_m1_a1
+// Se não vier aulaId, abre a primeira aula não concluída
+// ============================================================
+const params   = new URLSearchParams(window.location.search);
+const trilhaId = params.get('trilha') || 'legislacao';
+let   aulaId   = params.get('aula');
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (!requireLogin()) return;
+  initSidebarGlobal();
+
+  const trilha  = CATALOGO_TRILHAS.find(t => t.id === trilhaId);
+  const modulos = CATALOGO_MODULOS[trilhaId] || [];
+  const todas   = getAulasTrilha(trilhaId);
+
+  if (!trilha || todas.length === 0) {
+    document.getElementById('aulaLayout').innerHTML = `
+      <div style="text-align:center;padding:60px 20px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🚧</div>
+        <h3>Trilha em construção</h3>
+        <p style="margin:8px 0 20px;">O conteúdo desta trilha ainda está sendo preparado.</p>
+        <a href="trilhas.html" class="btn btn-primary">← Voltar às trilhas</a>
+      </div>
+    `;
+    return;
+  }
+
+  // Se não veio aulaId, escolhe a primeira não concluída (ou a primeira)
+  if (!aulaId || !todas.find(a => a.id === aulaId)) {
+    const prog = getProgressoTrilha(trilhaId);
+    const proxima = todas.find(a => !prog.aulasConcluidas.includes(a.id));
+    aulaId = (proxima || todas[0]).id;
+  }
+
+  renderPagina(trilha, modulos, todas);
+});
+
+// ============================================================
+// Renderiza a página completa para a aula atual
+// ============================================================
+function renderPagina(trilha, modulos, todas) {
+  const aula      = todas.find(a => a.id === aulaId);
+  const indice    = todas.findIndex(a => a.id === aulaId);
+  const anterior  = indice > 0 ? todas[indice - 1] : null;
+  const proxima   = indice < todas.length - 1 ? todas[indice + 1] : null;
+  const prog      = getProgressoTrilha(trilhaId);
+  const concluida = prog.aulasConcluidas.includes(aulaId);
+  const pct       = getPctTrilha(trilhaId);
+  const totalAulas = todas.length;
+
+  // Breadcrumb
+  document.getElementById('breadcrumb').innerHTML = `
+    <span><a href="trilhas.html" style="color:inherit;">Trilhas</a></span>
+    <span>${trilha.titulo}</span>
+    <span>${aula.moduloTitulo}</span>
+    <span>${aula.titulo}</span>
+  `;
+
+  // Título da aba
+  document.title = `${aula.titulo} — RH Platform`;
+
+  // ---- Bloco do player ----
+  const playerHtml = aula.videoId
+    ? `<iframe
+         src="https://www.youtube.com/embed/${aula.videoId}?rel=0&modestbranding=1"
+         title="${aula.titulo}"
+         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+         allowfullscreen>
+       </iframe>`
+    : `<div class="video-placeholder-inner">
+         <div class="ph-icon">🎬</div>
+         <p>Vídeo em breve.<br>O conteúdo desta aula será disponibilizado em breve.</p>
+       </div>`;
+
+  // ---- Botão concluir ----
+  const btnConcluirHtml = concluida
+    ? `<button class="btn-concluir ja-concluida" disabled>✅ Aula concluída</button>`
+    : `<button class="btn-concluir" id="btnConcluir">✓ Concluir aula</button>`;
+
+  // ---- Próximo passo (usado no botão e no painel de conclusão) ----
+  const proximaHref       = proxima ? `aula.html?trilha=${trilhaId}&aula=${proxima.id}` : 'quiz.html';
+  const conclusaoCtaLabel = proxima ? `Próxima aula: ${proxima.titulo} →` : 'Ir para o Quiz do módulo 🧪';
+  const conclusaoSub      = proxima
+    ? 'Boa! Quando quiser, siga para a próxima aula.'
+    : 'Você chegou ao fim da trilha! Teste seus conhecimentos no quiz.';
+
+  // ---- Conteúdo principal ----
+  const mainHtml = `
+    <div>
+      <!-- Player -->
+      <div class="video-wrapper">${playerHtml}</div>
+
+      <!-- Título e meta -->
+      <h1 class="aula-content-title">${aula.titulo}</h1>
+      <div class="aula-meta-bar">
+        <span>⚖️ ${trilha.titulo}</span>
+        <span>📌 ${aula.moduloTitulo}</span>
+        <span>⏱ ${aula.duracaoMin} min</span>
+        <span>🎥 Aula em vídeo</span>
+        <span class="badge-pill ${trilha.cor === 'indigo' ? 'primary' : 'neutral'}">${trilha.nivel}</span>
+        ${concluida ? '<span class="badge-pill success">✅ Concluída</span>' : ''}
+      </div>
+
+      <!-- Painel de conclusão — aparece ao finalizar a aula e guia o próximo passo -->
+      <div class="aula-conclusao ${concluida ? 'show' : ''}" id="aulaConclusao">
+        <div class="conclusao-icon">🎉</div>
+        <div class="conclusao-texto">
+          <strong>Aula concluída!</strong>
+          <span>${conclusaoSub}</span>
+        </div>
+        <a class="conclusao-cta" href="${proximaHref}">${conclusaoCtaLabel}</a>
+      </div>
+
+      <!-- Navegação entre aulas — barra fixa no rodapé -->
+      <div class="aula-nav-btns">
+        ${anterior
+          ? `<a href="aula.html?trilha=${trilhaId}&aula=${anterior.id}" class="btn btn-secondary btn-sm">← Anterior</a>`
+          : `<button class="btn btn-secondary btn-sm" disabled>← Anterior</button>`}
+
+        ${btnConcluirHtml}
+
+        ${proxima
+          ? `<a href="aula.html?trilha=${trilhaId}&aula=${proxima.id}" class="btn btn-primary btn-sm">Próxima →</a>`
+          : `<a href="quiz.html" class="btn btn-primary btn-sm">Ir para o Quiz 🧪</a>`}
+      </div>
+    </div>
+  `;
+
+  // ---- Sumário lateral ----
+  const sumarioHtml = `
+    <div>
+      <div class="sumario-card">
+        <div class="sumario-header">
+          <h3>📋 ${trilha.titulo}</h3>
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-muted);margin-bottom:6px;">
+            <span>${prog.aulasConcluidas.length} de ${totalAulas} aulas</span>
+            <strong style="color:var(--primary);">${pct}%</strong>
+          </div>
+          <div class="progress-bar" style="height:5px;">
+            <div class="progress-fill indigo" style="width:${pct}%;"></div>
+          </div>
+        </div>
+
+        <div class="sumario-scroll">
+          ${modulos.map(modulo => {
+            const temAulaAtual = modulo.aulas.some(a => a.id === aulaId);
+            const todasConcluidas = modulo.aulas.every(a => prog.aulasConcluidas.includes(a.id));
+            const aberto = temAulaAtual;
+
+            const aulasHtml = modulo.aulas.map(a => {
+              const eConcluida = prog.aulasConcluidas.includes(a.id);
+              const eCurrent   = a.id === aulaId;
+              let cls = 'aula-item-sumario';
+              if (eCurrent)   cls += ' current';
+              if (eConcluida) cls += ' concluida';
+              const statusIcon = eCurrent ? '▶' : eConcluida ? '✅' : '⭕';
+              return `
+                <a class="${cls}" href="aula.html?trilha=${trilhaId}&aula=${a.id}">
+                  <span class="ai-status">${statusIcon}</span>
+                  <span class="ai-titulo">${a.titulo}</span>
+                  <span class="ai-dur">${a.duracaoMin}min</span>
+                </a>
+              `;
+            }).join('');
+
+            const statusMod = todasConcluidas ? '✅' : temAulaAtual ? '▶' : '📖';
+
+            return `
+              <div class="modulo-bloco">
+                <button class="modulo-toggle ${temAulaAtual ? 'ativo' : ''} ${aberto ? 'aberto' : ''}"
+                        onclick="toggleModulo(this)">
+                  <span>${statusMod} ${modulo.titulo}</span>
+                  <span class="mod-chevron">▶</span>
+                </button>
+                <div class="modulo-aulas-lista ${aberto ? 'aberta' : ''}">
+                  ${aulasHtml}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('aulaLayout').innerHTML = mainHtml + sumarioHtml;
+
+  // Evento do botão concluir
+  const btnConcluir = document.getElementById('btnConcluir');
+  if (btnConcluir) {
+    btnConcluir.addEventListener('click', function () {
+      const ok = concluirAula(trilhaId, aulaId, 30);
+      this.textContent = '✅ Aula concluída!';
+      this.classList.add('ja-concluida');
+      this.disabled = true;
+
+      if (ok) {
+        showToast('✅ Aula concluída! +30 XP', 'success');
+
+        // Atualiza o ícone no sumário sem recarregar
+        const link = document.querySelector(`.aula-item-sumario.current .ai-status`);
+        if (link) link.textContent = '✅';
+
+        // Atualiza barra de progresso no sumário
+        const novoPct = getPctTrilha(trilhaId);
+        const fill    = document.querySelector('.sumario-header .progress-fill');
+        const pctTxt  = document.querySelector('.sumario-header strong');
+        const contTxt = document.querySelector('.sumario-header span');
+        const novoProg = getProgressoTrilha(trilhaId);
+        if (fill)    fill.style.width = `${novoPct}%`;
+        if (pctTxt)  pctTxt.textContent = `${novoPct}%`;
+        if (contTxt) contTxt.textContent = `${novoProg.aulasConcluidas.length} de ${totalAulas} aulas`;
+
+        // Mostra o painel de conclusão guiando o próximo passo
+        const painel = document.getElementById('aulaConclusao');
+        if (painel) {
+          painel.classList.add('show');
+          setTimeout(() => painel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 120);
+        }
+      }
+    });
+  }
+
+  // Scroll automático para a aula atual no sumário
+  setTimeout(() => {
+    const currentEl = document.querySelector('.aula-item-sumario.current');
+    if (currentEl) currentEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, 200);
+}
+
+// ============================================================
+// Toggle de módulos no sumário
+// ============================================================
+function toggleModulo(btn) {
+  const lista = btn.nextElementSibling;
+  const aberto = lista.classList.contains('aberta');
+  lista.classList.toggle('aberta', !aberto);
+  btn.classList.toggle('aberto', !aberto);
+}
+
+// ============================================================
+// Toast de notificação
+// ============================================================
+function showToast(msg, tipo = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast ${tipo}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+
+</body>
+</html>

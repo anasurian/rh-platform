@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Progresso — RH Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .progress-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .xp-card {
+      background: linear-gradient(135deg, #1e1b4b, #3730a3);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      box-shadow: 0 8px 24px rgba(55,48,163,.3);
+    }
+
+    .xp-circle {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid rgba(255,255,255,.25);
+      flex-shrink: 0;
+    }
+
+    .xp-circle .xp-num  { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+    .xp-circle .xp-label { font-size: .7rem; color: rgba(255,255,255,.6); }
+    .xp-info { flex: 1; }
+    .xp-info h2 { color: #fff; font-size: 1.3rem; margin-bottom: 4px; }
+    .xp-info p  { color: rgba(255,255,255,.65); font-size: .85rem; margin-bottom: 16px; }
+    .xp-bar     { background: rgba(255,255,255,.15); height: 8px; border-radius: 99px; margin-bottom: 6px; }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #818cf8, #06b6d4); border-radius: 99px; transition: width .6s ease; }
+    .xp-info .xp-range { display: flex; justify-content: space-between; font-size: .72rem; color: rgba(255,255,255,.5); }
+
+    .trilha-prog-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .trilha-prog-item:last-child { border-bottom: none; }
+    .trilha-prog-item .tp-icon {
+      width: 44px; height: 44px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
+    }
+    .trilha-prog-item .tp-info { flex: 1; }
+    .trilha-prog-item .tp-info h4 { font-size: .9rem; margin-bottom: 6px; }
+    .trilha-prog-item .tp-info .tp-meta {
+      display: flex; justify-content: space-between;
+      font-size: .75rem; color: var(--text-muted); margin-bottom: 6px;
+    }
+
+    .cert-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+    .cert-item:last-child { border-bottom: none; }
+    .cert-icon {
+      width: 44px; height: 44px; background: rgba(245,158,11,.1);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
+    }
+    .cert-info h4 { font-size: .88rem; font-weight: 600; margin-bottom: 3px; }
+    .cert-info p  { font-size: .75rem; margin: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+    }
+    .empty-state .es-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .empty-state p { font-size: .85rem; color: var(--text-muted); }
+
+    @media (max-width: 768px) {
+      .progress-grid { grid-template-columns: 1fr; }
+      .xp-card { flex-direction: column; text-align: center; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <span class="logo-name">RH Platform</span>
+        <span class="logo-tagline">Capacitação Profissional</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Principal</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Dashboard</a>
+      <a href="trilhas.html"   class="nav-item"><span class="nav-icon">🗺️</span>Trilhas de Estudo</a>
+      <a href="progresso.html" class="nav-item active"><span class="nav-icon">📊</span>Meu Progresso</a>
+      <a href="quiz.html"      class="nav-item"><span class="nav-icon">🧪</span>Quizzes</a>
+      <span class="nav-section-label">Ferramentas</span>
+      <a href="#" class="nav-item"><span class="nav-icon">🧮</span>Calculadora DP</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📋</span>Modelos e Docs</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📅</span>Calendário DP</a>
+      <span class="nav-section-label">Conta</span>
+      <a href="#" class="nav-item"><span class="nav-icon">👤</span>Meu Perfil</a>
+      <a href="#" class="nav-item" id="logoutBtn"><span class="nav-icon">🚪</span>Sair</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarNome">—</div>
+          <div class="user-role" id="sidebarCargo">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <div class="breadcrumb">
+          <span>RH Platform</span>
+          <span>Meu Progresso</span>
+        </div>
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Buscar..." />
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn">🔔</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <div style="margin-bottom:28px;" class="fade-in-up">
+        <h2 style="margin-bottom:4px;">Meu Progresso</h2>
+        <p>Acompanhe sua evolução e conquistas na plataforma</p>
+      </div>
+
+      <!-- Stats rápidos -->
+      <div class="stats-grid fade-in-up delay-1" style="margin-bottom:24px;" id="statsRapidos"></div>
+
+      <div class="progress-grid fade-in-up delay-2">
+
+        <!-- XP e nível -->
+        <div class="xp-card" id="xpCard">
+          <div class="xp-circle">
+            <span class="xp-num" id="xpNivel">1</span>
+            <span class="xp-label">Nível</span>
+          </div>
+          <div class="xp-info">
+            <h2 id="xpNivelNome">Iniciante</h2>
+            <p id="xpDescricao">Complete sua primeira aula para começar a acumular XP e subir de nível.</p>
+            <div class="xp-bar">
+              <div class="xp-bar-fill" id="xpBarFill" style="width:0%;"></div>
+            </div>
+            <div class="xp-range">
+              <span id="xpAtual">0 XP atuais</span>
+              <span id="xpProximo">500 XP para Nível 2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progresso por trilha -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Progresso por Trilha</div>
+          </div>
+          <div class="card-body" id="trilhaProgressList"></div>
+        </div>
+
+        <!-- Domínio por área -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Domínio por Área</div>
+            <div class="card-subtitle">Baseado no seu progresso</div>
+          </div>
+          <div class="card-body" id="domainListProg"></div>
+        </div>
+
+      </div>
+
+      <!-- Certificados e conquistas -->
+      <div class="dashboard-grid-full fade-in-up delay-3">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏅 Certificados</div>
+            <div class="card-subtitle">Concluídas</div>
+          </div>
+          <div class="card-body" id="certList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎖️ Conquistas</div>
+            <div class="card-subtitle">Badges desbloqueadas</div>
+          </div>
+          <div class="card-body" id="badgeGrid"></div>
+        </div>
+
+      </div>
+
+      <!-- Histórico de quizzes -->
+      <div class="card fade-in-up delay-4" style="margin-bottom:24px;">
+        <div class="card-header">
+          <div class="card-title">📝 Histórico de Quizzes</div>
+          <a href="quiz.html" class="btn btn-ghost btn-sm">Fazer quiz →</a>
+        </div>
+        <div class="card-body" id="quizHistorico"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (!requireLogin()) return;
+  initSidebarGlobal();
+
+  const estado  = getEstado();
+  const s       = estado.stats;
+  const xp      = estado.xp || 0;
+  const nivel   = estado.nivel || 1;
+  const proxXP  = estado.xpProximoNivel || 500;
+  const pctXP   = proxXP > 0 ? Math.min(100, Math.round((xp / proxXP) * 100)) : 0;
+  const trilhas = getTrilhasComProgresso();
+
+  const NOMES_NIVEL = ['', 'Iniciante', 'Aprendiz', 'Especialista em Formação', 'Especialista', 'Especialista Sênior', 'Mestre'];
+
+  // ---- Stats rápidos ----
+  document.getElementById('statsRapidos').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-top">
+        <div><div class="stat-value">${s.aulasConcluidasTotal || 0}</div><div class="stat-label">Aulas concluídas</div></div>
+        <div class="stat-icon indigo">📘</div>
+      </div>
+      ${s.aulasConcluidasTotal > 0
+        ? `<div class="progress-bar" style="margin-top:12px;"><div class="progress-fill indigo" style="width:${Math.min(100, Math.round((s.aulasConcluidasTotal/143)*100))}%;"></div></div>`
+        : `<div style="font-size:.73rem;color:var(--text-muted);margin-top:10px;">Nenhuma ainda</div>`}
+    </div>
+    <div class="stat-card">
+      <div class="stat-top">
+        <div><div class="stat-value">${xp.toLocaleString('pt-BR')}</div><div class="stat-label">Pontos XP</div></div>
+        <div class="stat-icon amber">⭐</div>
+      </div>
+      <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill amber" style="width:${pctXP}%;"></div></div>
+      <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;">${pctXP}% para Nível ${nivel + 1}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top">
+        <div><div class="stat-value">${formataDuracao(s.tempoEstudoMin || 0)}</div><div class="stat-label">Tempo de estudo</div></div>
+        <div class="stat-icon cyan">⏱️</div>
+      </div>
+      <div style="font-size:.73rem;color:var(--text-muted);margin-top:10px;">Acumulado na plataforma</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top">
+        <div><div class="stat-value" id="mediaQuizStat">—</div><div class="stat-label">Média nos quizzes</div></div>
+        <div class="stat-icon green">🧪</div>
+      </div>
+      <div style="font-size:.73rem;color:var(--text-muted);margin-top:10px;" id="quizQtdStat">Nenhum realizado</div>
+    </div>
+  `;
+
+  // Média dos quizzes
+  const hist = estado.quizHistorico || [];
+  if (hist.length > 0) {
+    const media = hist.reduce((acc, q) => acc + (q.acertos / q.total), 0) / hist.length;
+    document.getElementById('mediaQuizStat').textContent = (media * 10).toFixed(1);
+    document.getElementById('quizQtdStat').textContent   = `${hist.length} quiz${hist.length > 1 ? 'zes' : ''} realizado${hist.length > 1 ? 's' : ''}`;
+  }
+
+  // ---- XP Card ----
+  document.getElementById('xpNivel').textContent    = nivel;
+  document.getElementById('xpNivelNome').textContent = NOMES_NIVEL[nivel] || `Nível ${nivel}`;
+  document.getElementById('xpBarFill').style.width  = `${pctXP}%`;
+  document.getElementById('xpAtual').textContent    = `${xp.toLocaleString('pt-BR')} XP atuais`;
+  document.getElementById('xpProximo').textContent  = `${proxXP.toLocaleString('pt-BR')} XP para Nível ${nivel + 1}`;
+  document.getElementById('xpDescricao').textContent = xp === 0
+    ? 'Complete sua primeira aula para começar a acumular XP e subir de nível.'
+    : `Continue estudando para alcançar o Nível ${nivel + 1}!`;
+
+  // ---- Trilhas ----
+  document.getElementById('trilhaProgressList').innerHTML = trilhas.map(t => `
+    <div class="trilha-prog-item">
+      <div class="tp-icon" style="background:${getCorBg(t.cor)};">${t.emoji}</div>
+      <div class="tp-info">
+        <h4>${t.titulo}</h4>
+        <div class="tp-meta">
+          <span>0/${t.totalAulas} aulas</span>
+          <strong style="color:var(--primary);">${t.progresso}%</strong>
+        </div>
+        <div class="progress-bar" style="height:6px;">
+          <div class="progress-fill ${t.cor}" style="width:${t.progresso}%;"></div>
+        </div>
+      </div>
+      ${t.concluida ? '<span class="badge-pill success">✅</span>' : ''}
+    </div>
+  `).join('');
+
+  // ---- Domínios ----
+  const algumProg = trilhas.some(t => t.progresso > 0);
+  document.getElementById('domainListProg').innerHTML = algumProg
+    ? trilhas.map(t => `
+        <div class="domain-item">
+          <div class="domain-header">
+            <span class="domain-name">${t.emoji} ${t.titulo}</span>
+            <span class="domain-pct">${t.progresso}%</span>
+          </div>
+          <div class="progress-bar" style="height:8px;">
+            <div class="progress-fill ${t.cor}" style="width:${t.progresso}%;"></div>
+          </div>
+        </div>
+      `).join('')
+    : `<div class="empty-state"><div class="es-icon">📊</div><p>Os indicadores aparecerão conforme você avançar nas trilhas.</p></div>`;
+
+  // ---- Certificados ----
+  const concluidas = trilhas.filter(t => t.concluida);
+  const pendentes  = trilhas.filter(t => !t.concluida);
+
+  let certHtml = '';
+  if (concluidas.length === 0) {
+    certHtml = `<div class="empty-state"><div class="es-icon">🔒</div><p>Nenhum certificado ainda.<br>Conclua uma trilha completa para desbloquear.</p><a href="trilhas.html" class="btn btn-primary btn-sm" style="display:inline-flex;margin-top:12px;">Explorar trilhas</a></div>`;
+  } else {
+    certHtml = concluidas.map(t => `
+      <div class="cert-item">
+        <div class="cert-icon">${t.emoji}</div>
+        <div class="cert-info">
+          <h4>${t.titulo}</h4>
+          <p style="color:var(--success);">✅ Concluída</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" disabled title="Em breve">Gerar PDF</button>
+      </div>
+    `).join('');
+  }
+  pendentes.slice(0, 3).forEach(t => {
+    certHtml += `
+      <div class="cert-item" style="opacity:.5;">
+        <div class="cert-icon" style="background:var(--bg-base);">🔒</div>
+        <div class="cert-info">
+          <h4>${t.titulo}</h4>
+          <p>Conclua a trilha para desbloquear</p>
+        </div>
+        <span class="badge-pill neutral">${t.progresso}% completo</span>
+      </div>
+    `;
+  });
+  document.getElementById('certList').innerHTML = certHtml;
+
+  // ---- Badges ----
+  const BADGES = [
+    { emoji: '🚀', nome: 'Primeiro passo',   desc: 'Primeira aula concluída',  cond: s.aulasConcluidasTotal >= 1 },
+    { emoji: '📘', nome: '5 aulas',           desc: '5 aulas concluídas',       cond: s.aulasConcluidasTotal >= 5 },
+    { emoji: '🔥', nome: '10 aulas',          desc: '10 aulas concluídas',      cond: s.aulasConcluidasTotal >= 10 },
+    { emoji: '🧠', nome: 'Bom desempenho',    desc: '70%+ em um quiz',          cond: hist.some(q => (q.acertos/q.total) >= 0.7) },
+    { emoji: '💎', nome: 'Perfeccionista',    desc: '100% em um quiz',          cond: hist.some(q => q.acertos === q.total) },
+    { emoji: '⭐', nome: 'Nível 2',           desc: 'Atingiu o nível 2',        cond: nivel >= 2 },
+    { emoji: '🏆', nome: 'Trilha completa',   desc: 'Concluiu uma trilha',      cond: s.trilhasConcluidas >= 1 },
+    { emoji: '🌟', nome: 'Nível 3',           desc: 'Atingiu o nível 3',        cond: nivel >= 3 },
+  ];
+
+  document.getElementById('badgeGrid').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+      ${BADGES.map(b => `
+        <div style="text-align:center;padding:12px 8px;border-radius:var(--radius-md);background:${b.cond ? 'rgba(79,70,229,.06)' : 'var(--bg-base)'};border:1px solid ${b.cond ? 'rgba(79,70,229,.15)' : 'var(--border)'};opacity:${b.cond ? '1' : '.4'};" title="${b.cond ? '✅ Desbloqueada' : '🔒 Bloqueada'}">
+          <div style="font-size:1.6rem;margin-bottom:4px;">${b.emoji}</div>
+          <div style="font-size:.72rem;font-weight:700;color:var(--text-primary);margin-bottom:2px;">${b.nome}</div>
+          <div style="font-size:.65rem;color:var(--text-muted);">${b.desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // ---- Histórico de quizzes ----
+  if (hist.length === 0) {
+    document.getElementById('quizHistorico').innerHTML = `<div class="empty-state"><div class="es-icon">🧪</div><p>Nenhum quiz realizado ainda.</p><a href="quiz.html" class="btn btn-primary btn-sm" style="display:inline-flex;margin-top:12px;">Fazer meu primeiro quiz</a></div>`;
+  } else {
+    document.getElementById('quizHistorico').innerHTML = hist.map(q => {
+      const pct = Math.round((q.acertos / q.total) * 100);
+      const cls = getScoreClass(q.acertos, q.total);
+      return `
+        <div class="quiz-performance">
+          <div class="quiz-perf-left">
+            <div class="quiz-title">${q.titulo}</div>
+            <div class="quiz-info">📁 ${q.trilha} &nbsp;·&nbsp; 📅 ${q.data}</div>
+          </div>
+          <div class="quiz-score ${cls}">${q.acertos}/${q.total}</div>
+          <span class="badge-pill ${cls === 'excellent' ? 'success' : cls === 'good' ? 'primary' : 'warning'}">${pct}%</span>
+        </div>
+      `;
+    }).join('');
+  }
+});
+</script>
+
+</body>
+</html>
